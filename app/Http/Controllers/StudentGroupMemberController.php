@@ -6,6 +6,7 @@ use App\Models\StudentGroup;
 use App\Models\StudentGroupMember;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\SimpleExcel\SimpleExcelReader;
 
 class StudentGroupMemberController extends Controller
@@ -41,10 +42,16 @@ class StudentGroupMemberController extends Controller
     public function store(Request $request, StudentGroup $student_group)
     {
         $request->validate([
-            'excel_file' => ['required', 'file', 'mimes:xlsx,xls'],
+            'excel_file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt'],
         ]);
 
-        $file = $request->file('excel_file')->store('group_members');
+        // The reader picks its parser from the file extension. CSV files are
+        // often detected as text/plain, so decide the extension explicitly.
+        $uploaded = $request->file('excel_file');
+        $extension = strtolower($uploaded->getClientOriginalExtension());
+        $extension = in_array($extension, ['xlsx', 'xls'], true) ? $extension : 'csv';
+
+        $file = $uploaded->storeAs('group_members', Str::random(40).'.'.$extension);
 
         $path = Storage::path($file);
 

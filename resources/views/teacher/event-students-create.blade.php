@@ -56,9 +56,9 @@
 
                         <!--excel_file-->
                         <div class="form-group row">
-                            <label for="excel_file">Excel File</label>
+                            <label for="excel_file">Excel or CSV File</label>
                             <div class="custom-file">
-                                <input type="file" name="excel_file" class="custom-file-input" id="excel_file" required>
+                                <input type="file" name="excel_file" class="custom-file-input" id="excel_file" accept=".xlsx,.xls,.csv" required>
                                 <label class="custom-file-label" for="excel_file">Choose file</label>
                             </div>
                         </div>
