@@ -137,9 +137,9 @@
                             <div class="form-group col-md-3">
                                 <label for="start_hour">Start Hour</label>
                                 <select name="start_hour" id="start_hour" class="form-control" required>
-                                    <option selected>Choose...</option>
+                                    <option value="">Choose...</option>
                                     @for ($i = 8; $i < 20; $i++)
-                                        <option>{{ $i }}</option>
+                                        <option value="{{ $i }}" @selected((int) old('start_hour', 10) === $i)>{{ $i }}</option>
                                     @endfor
                                 </select>
                             </div>
@@ -149,9 +149,9 @@
                             <div class="form-group col-md-3">
                                 <label for="start_minute">Start Minute</label>
                                 <select name="start_minute" id="start_minute" class="form-control" required>
-                                    <option selected>Choose...</option>
+                                    <option value="">Choose...</option>
                                     @for ($i = 0; $i < 60; $i = $i + 5)
-                                        <option>{{ $i }}</option>
+                                        <option value="{{ $i }}" @selected((int) old('start_minute', 10) === $i)>{{ $i }}</option>
                                     @endfor
                                 </select>
                             </div>
@@ -173,9 +173,9 @@
                             <div class="form-group col-md-3">
                                 <label for="stop_hour">Stop Hour</label>
                                 <select name="stop_hour" id="stop_hour" class="form-control" required>
-                                    <option selected>Choose...</option>
+                                    <option value="">Choose...</option>
                                     @for ($i = 8; $i < 20; $i++)
-                                        <option>{{ $i }}</option>
+                                        <option value="{{ $i }}" @selected((int) old('stop_hour', 17) === $i)>{{ $i }}</option>
                                     @endfor
                                 </select>
                             </div>
@@ -185,9 +185,9 @@
                             <div class="form-group col-md-3">
                                 <label for="stop_minute">Stop Minute</label>
                                 <select name="stop_minute" id="stop_minute" class="form-control" required>
-                                    <option selected>Choose...</option>
+                                    <option value="">Choose...</option>
                                     @for ($i = 0; $i < 60; $i = $i + 5)
-                                        <option>{{ $i }}</option>
+                                        <option value="{{ $i }}" @selected((int) old('stop_minute', 10) === $i)>{{ $i }}</option>
                                     @endfor
                                 </select>
                             </div>
