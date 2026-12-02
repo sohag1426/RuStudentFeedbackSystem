@@ -35,6 +35,16 @@ class StudentGroup extends Model
     ];
 
     /**
+     * The attributes that should be hidden for serialization.
+     * The name column is kept in the database but no longer used.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'name',
+    ];
+
+    /**
      * The accessors to append to the model's array form.
      *
      * @var array<int, string>
@@ -80,16 +90,7 @@ class StudentGroup extends Model
      */
     public function getDisplayNameAttribute(): string
     {
-        $parts = array_unique(array_filter([
-            $this->name,
-            $this->session,
-        ]));
-
-        if (! empty($parts)) {
-            return implode(' - ', $parts);
-        }
-
-        return (string) ($this->name ?? $this->session ?? '');
+        return (string) ($this->session ?? '');
     }
 
     /**

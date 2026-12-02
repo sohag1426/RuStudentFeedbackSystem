@@ -61,7 +61,6 @@ class StudentGroupController extends Controller
         }
 
         $request->validate([
-            'name' => 'required|string',
             'session' => 'required|string',
         ]);
 
@@ -74,7 +73,6 @@ class StudentGroupController extends Controller
         $student_group = new StudentGroup;
         $student_group->user_id = $request->user()->id;
         $student_group->department_id = $request->user()->department_id;
-        $student_group->name = $request->name;
         $student_group->session = $request->session;
         $student_group->save();
 
@@ -102,7 +100,6 @@ class StudentGroupController extends Controller
     public function update(Request $request, StudentGroup $student_group)
     {
         $request->validate([
-            'name' => 'required|string',
             'session' => 'required|string',
         ]);
 
@@ -113,15 +110,14 @@ class StudentGroupController extends Controller
             return redirect()->route('student_groups.index')->with('info', 'Duplicate Student Group');
         }
 
-        $oldName = $student_group->name;
+        $oldSession = $student_group->session;
 
-        $student_group->name = $request->name;
         $student_group->session = $request->session;
         $student_group->save();
 
         // log
-        if ($student_group->wasChanged(['name', 'session'])) {
-            $log_message = 'student group was changed from '.$oldName.' to '.$student_group->name;
+        if ($student_group->wasChanged('session')) {
+            $log_message = 'student group session was changed from '.$oldSession.' to '.$student_group->session;
             $log = new Log;
             $log->user_id = $request->user()->id;
             $log->department_id = $request->user()->department_id;
@@ -167,7 +163,7 @@ class StudentGroupController extends Controller
      */
     public function export(StudentGroup $student_group)
     {
-        $groupTitle = $student_group->session ? ($student_group->name.'-'.$student_group->session) : $student_group->name;
+        $groupTitle = $student_group->session ?: $student_group->id;
         $fileName = 'students-'.$groupTitle.'.xlsx';
         $writer = SimpleExcelWriter::streamDownload($fileName);
 

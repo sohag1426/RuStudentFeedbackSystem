@@ -40,19 +40,6 @@
 
                         @method('PUT')
 
-                        <!--name-->
-                        <div class="form-group">
-                            <label for="name"><span class="text-danger">*</span>Group Name</label>
-                            <input name="name" type="text" class="form-control @error('name') is-invalid @enderror"
-                                id="name" value="{{ old('name', $student_group->name) }}" required>
-                            @error('name')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                        <!--/name-->
-
                         <!--session-->
                         <div class="form-group">
                             <label for="session"><span class="text-danger">*</span>Session</label>

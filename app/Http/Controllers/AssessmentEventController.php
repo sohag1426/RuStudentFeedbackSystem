@@ -113,7 +113,6 @@ class AssessmentEventController extends Controller
         $groupsData = $groups->map(function (StudentGroup $group) {
             return [
                 'id' => $group->id,
-                'name' => $group->name,
                 'session' => $group->session,
                 'display_name' => $group->display_name,
             ];

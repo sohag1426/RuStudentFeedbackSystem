@@ -73,7 +73,6 @@ $active_link = '1';
             <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">Group Name</th>
                     <th scope="col">Session</th>
                     <th scope="col">Total Student</th>
                     <th scope="col">Actions</th>
@@ -83,7 +82,6 @@ $active_link = '1';
                 @foreach ($student_groups as $student_group)
                 <tr>
                     <td scope="row">{{ $student_group->id }}</td>
-                    <td>{{ $student_group->name }}</td>
                     <td>{{ $student_group->session ?? '-' }}</td>
                     <td>{{ $student_group->members->count() }}</td>
                     <td>
