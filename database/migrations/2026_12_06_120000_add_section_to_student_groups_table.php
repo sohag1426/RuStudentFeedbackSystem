@@ -15,21 +15,36 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $duplicates = DB::table('student_groups')
-            ->select('department_id', 'session', DB::raw('COUNT(*) as total'), DB::raw('GROUP_CONCAT(id) as ids'))
+        Schema::table('student_groups', function (Blueprint $table) {
+            $table->string('section', 20)->default('')->after('session');
+        });
+
+        // Departments that already hold several groups for one session get
+        // their groups labelled A, B, C... in ascending id order. Groups that
+        // are true duplicates must be merged beforehand (student-group:merge).
+        $sections = range('A', 'F');
+
+        $groups = DB::table('student_groups')
             ->whereNotNull('session')
-            ->groupBy('department_id', 'session')
-            ->having('total', '>', 1)
-            ->get();
+            ->orderBy('id')
+            ->get(['id', 'department_id', 'session'])
+            ->groupBy(fn ($g) => $g->department_id.'|'.$g->session);
 
-        if ($duplicates->isNotEmpty()) {
-            $list = $duplicates->map(fn ($d) => "dept {$d->department_id} / {$d->session}: groups {$d->ids}")->implode('; ');
+        foreach ($groups as $key => $siblings) {
+            if ($siblings->count() < 2) {
+                continue;
+            }
 
-            throw new RuntimeException('Merge duplicate student groups first (student-group:merge). '.$list);
+            if ($siblings->count() > count($sections)) {
+                throw new RuntimeException("Too many groups for one session ({$key}); merge them first.");
+            }
+
+            foreach ($siblings->values() as $i => $group) {
+                DB::table('student_groups')->where('id', $group->id)->update(['section' => $sections[$i]]);
+            }
         }
 
         Schema::table('student_groups', function (Blueprint $table) {
-            $table->string('section', 20)->default('')->after('session');
             $table->unique(['department_id', 'session', 'section'], 'student_groups_dept_session_section_unique');
         });
     }
