@@ -74,6 +74,7 @@ $active_link = '1';
                 <tr>
                     <th scope="col">#</th>
                     <th scope="col">Session</th>
+                    <th scope="col">Section</th>
                     <th scope="col">Total Student</th>
                     <th scope="col">Actions</th>
                 </tr>
@@ -83,6 +84,7 @@ $active_link = '1';
                 <tr>
                     <td scope="row">{{ $student_group->id }}</td>
                     <td>{{ $student_group->session ?? '-' }}</td>
+                    <td>{{ $student_group->section ?: '-' }}</td>
                     <td>{{ $student_group->members->count() }}</td>
                     <td>
                         {{-- Edit --}}

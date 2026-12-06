@@ -26,12 +26,21 @@ class StudentGroup extends Model
     protected $guarded = [];
 
     /**
+     * Allowed section labels. A fixed list keeps typos ("A", "a ", "Sec-A")
+     * from creating look-alike sections.
+     *
+     * @var array<int, string>
+     */
+    public const SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    /**
      * The model's default values for attributes.
      *
      * @var array
      */
     protected $attributes = [
         'session' => null,
+        'section' => '',
     ];
 
     /**
@@ -90,7 +99,57 @@ class StudentGroup extends Model
      */
     public function getDisplayNameAttribute(): string
     {
-        return (string) ($this->session ?? '');
+        $name = (string) ($this->session ?? '');
+
+        return $this->section ? $name.' - Section '.$this->section : $name;
+    }
+
+    /**
+     * Store a missing section as an empty string, never null.
+     */
+    public function setSectionAttribute($value): void
+    {
+        $this->attributes['section'] = strtoupper(trim((string) $value));
+    }
+
+    /**
+     * Explain why a department/session/section combination cannot be used,
+     * or return null when it is free.
+     *
+     * Rules: a session is either one group with no section, or sections only.
+     */
+    public static function sectionConflict(int $departmentId, string $session, ?string $section, ?int $excludeId = null): ?string
+    {
+        $section = strtoupper(trim((string) $section));
+
+        $others = static::where('department_id', $departmentId)
+            ->where('session', $session)
+            ->when($excludeId, fn ($q) => $q->where('id', '!=', $excludeId))
+            ->pluck('section');
+
+        if ($others->contains($section)) {
+            return 'This session'.($section !== '' ? " already has Section {$section}." : ' already has a group.');
+        }
+
+        if ($section === '' && $others->isNotEmpty()) {
+            return 'This session is split into sections. Choose a section.';
+        }
+
+        if ($section !== '' && $others->contains('')) {
+            return 'This session already has a group without a section. Edit it and give it a section first.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Other groups of the same department and session (the sibling sections).
+     */
+    public function siblings(): \Illuminate\Database\Eloquent\Builder
+    {
+        return static::where('department_id', $this->department_id)
+            ->where('session', $this->session)
+            ->where('id', '!=', $this->id);
     }
 
     /**

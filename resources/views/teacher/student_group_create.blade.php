@@ -43,11 +43,8 @@
                             <select name="session" id="session" class="form-control @error('session') is-invalid @enderror" required>
                                 <option value="">Select Session</option>
                                 @foreach ($sessions ?? \App\Services\SessionService::getSessions() as $sessionOption)
-                                    @php
-                                        $isTaken = in_array($sessionOption, $existingSessions ?? []);
-                                    @endphp
-                                    <option value="{{ $sessionOption }}" {{ old('session') == $sessionOption ? 'selected' : '' }} {{ $isTaken ? 'disabled' : '' }}>
-                                        {{ $sessionOption }}{{ $isTaken ? ' (Already Exists)' : '' }}
+                                    <option value="{{ $sessionOption }}" {{ old('session') == $sessionOption ? 'selected' : '' }}>
+                                        {{ $sessionOption }}
                                     </option>
                                 @endforeach
                             </select>
@@ -58,6 +55,23 @@
                             @enderror
                         </div>
                         <!--/session-->
+
+                        <!--section-->
+                        <div class="form-group">
+                            <label for="section">Section <small class="text-muted">(optional: only if this session is split into sections)</small></label>
+                            <select name="section" id="section" class="form-control @error('section') is-invalid @enderror">
+                                <option value="">No section</option>
+                                @foreach (\App\Models\StudentGroup::SECTIONS as $sectionOption)
+                                    <option value="{{ $sectionOption }}" {{ old('section', '') == $sectionOption ? 'selected' : '' }}>Section {{ $sectionOption }}</option>
+                                @endforeach
+                            </select>
+                            @error('section')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                        <!--/section-->
 
                         <button type="submit" class="btn btn-dark">Submit</button>
 

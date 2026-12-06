@@ -57,6 +57,12 @@ class StudentGroupMemberController extends Controller
 
         $rows = SimpleExcelReader::create($path)->getRows()->toArray();
 
+        // A student may be in only one section of a session; otherwise they
+        // would get feedback events for two sections.
+        $takenElsewhere = StudentGroupMember::whereIn('group_id', $student_group->siblings()->select('id'))
+            ->pluck('group_id', 'student_id');
+        $skipped = [];
+
         foreach ($rows as $row) {
             $keys_found = array_keys($row);
             $expected_keys = [
@@ -68,11 +74,19 @@ class StudentGroupMemberController extends Controller
                 continue;
             }
 
+            $studentId = trim((string) $row['student_id']);
+
+            if ($takenElsewhere->has($studentId)) {
+                $skipped[] = $studentId;
+
+                continue;
+            }
+
             StudentGroupMember::updateOrCreate(
                 [
                     'department_id' => $request->user()->department_id,
                     'group_id' => $student_group->id,
-                    'student_id' => trim((string) $row['student_id']),
+                    'student_id' => $studentId,
                 ],
                 ['name' => trim((string) $row['name'])]
             );
@@ -80,7 +94,13 @@ class StudentGroupMemberController extends Controller
 
         Storage::delete($file);
 
-        return redirect()->route('student_groups.index');
+        $redirect = redirect()->route('student_groups.index');
+
+        if ($skipped) {
+            return $redirect->with('info', count($skipped).' student(s) were not added because they already belong to another section of this session: '.implode(', ', array_slice($skipped, 0, 20)).(count($skipped) > 20 ? ' ...' : ''));
+        }
+
+        return $redirect;
     }
 
     /**

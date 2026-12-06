@@ -59,6 +59,23 @@
                         </div>
                         <!--/session-->
 
+                        <!--section-->
+                        <div class="form-group">
+                            <label for="section">Section <small class="text-muted">(optional: only if this session is split into sections)</small></label>
+                            <select name="section" id="section" class="form-control @error('section') is-invalid @enderror">
+                                <option value="">No section</option>
+                                @foreach (\App\Models\StudentGroup::SECTIONS as $sectionOption)
+                                    <option value="{{ $sectionOption }}" {{ old('section', $student_group->section) == $sectionOption ? 'selected' : '' }}>Section {{ $sectionOption }}</option>
+                                @endforeach
+                            </select>
+                            @error('section')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                        <!--/section-->
+
                         <button type="submit" class="btn btn-dark">Submit</button>
 
                     </form>

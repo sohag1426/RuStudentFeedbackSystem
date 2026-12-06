@@ -6,6 +6,7 @@ use App\Models\Log;
 use App\Models\StudentGroup;
 use App\Services\SessionService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Gate;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 
@@ -39,8 +40,10 @@ class StudentGroupController extends Controller
 
         $existingSessions = StudentGroup::where('department_id', $request->user()->department_id)
             ->whereNotNull('session')
-            ->pluck('session')
-            ->toArray();
+            ->get(['session', 'section'])
+            ->groupBy('session')
+            ->map(fn ($g) => $g->pluck('section')->all())
+            ->all();
 
         return view('teacher.student_group_create', [
             'sessions' => SessionService::getSessions(),
@@ -62,18 +65,19 @@ class StudentGroupController extends Controller
 
         $request->validate([
             'session' => 'required|string',
+            'section' => ['nullable', Rule::in(StudentGroup::SECTIONS)],
         ]);
 
-        if (StudentGroup::where('department_id', $request->user()->department_id)
-            ->where('session', $request->session)
-            ->exists()) {
-            return redirect()->route('student_groups.index')->with('info', 'Duplicate Student Group');
+        $conflict = StudentGroup::sectionConflict($request->user()->department_id, $request->session, $request->section);
+        if ($conflict) {
+            return back()->withInput()->withErrors(['section' => $conflict]);
         }
 
         $student_group = new StudentGroup;
         $student_group->user_id = $request->user()->id;
         $student_group->department_id = $request->user()->department_id;
         $student_group->session = $request->session;
+        $student_group->section = $request->section;
         $student_group->save();
 
         return redirect()->route('student_groups.index');
@@ -101,23 +105,23 @@ class StudentGroupController extends Controller
     {
         $request->validate([
             'session' => 'required|string',
+            'section' => ['nullable', Rule::in(StudentGroup::SECTIONS)],
         ]);
 
-        if (StudentGroup::where('department_id', $request->user()->department_id)
-            ->where('session', $request->session)
-            ->where('id', '!=', $student_group->id)
-            ->exists()) {
-            return redirect()->route('student_groups.index')->with('info', 'Duplicate Student Group');
+        $conflict = StudentGroup::sectionConflict($request->user()->department_id, $request->session, $request->section, $student_group->id);
+        if ($conflict) {
+            return back()->withInput()->withErrors(['section' => $conflict]);
         }
 
-        $oldSession = $student_group->session;
+        $oldName = $student_group->display_name;
 
         $student_group->session = $request->session;
+        $student_group->section = $request->section;
         $student_group->save();
 
         // log
-        if ($student_group->wasChanged('session')) {
-            $log_message = 'student group session was changed from '.$oldSession.' to '.$student_group->session;
+        if ($student_group->wasChanged(['session', 'section'])) {
+            $log_message = 'student group was changed from '.$oldName.' to '.$student_group->display_name;
             $log = new Log;
             $log->user_id = $request->user()->id;
             $log->department_id = $request->user()->department_id;
@@ -163,7 +167,7 @@ class StudentGroupController extends Controller
      */
     public function export(StudentGroup $student_group)
     {
-        $groupTitle = $student_group->session ?: $student_group->id;
+        $groupTitle = ($student_group->session ?: $student_group->id).($student_group->section ? '-'.$student_group->section : '');
         $fileName = 'students-'.$groupTitle.'.xlsx';
         $writer = SimpleExcelWriter::streamDownload($fileName);
 
