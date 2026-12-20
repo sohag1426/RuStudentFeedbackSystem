@@ -56,7 +56,7 @@
                         <!--course-->
                         <div class="form-group">
                             <label for="course">Course</label>
-                            <input type="text" class="form-control" id="course" value="{{ $assessment_event->course->name }} ({{ $assessment_event->course->code }})" disabled>
+                            <input type="text" class="form-control" id="course" value="{{ $assessment_event->course_title }}" disabled>
                         </div>
                         <!--/course-->
 

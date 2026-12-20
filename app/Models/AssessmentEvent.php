@@ -64,6 +64,12 @@ class AssessmentEvent extends Model
                 }
             }
 
+            if ($event->course_id && ! $event->course_name) {
+                $course = Course::find($event->course_id);
+                $event->course_code = $course?->code;
+                $event->course_name = $course?->name;
+            }
+
             if ($event->group_id && ! $event->session) {
                 $group = $event->group ?? StudentGroup::find($event->group_id);
                 if ($group) {
@@ -78,6 +84,12 @@ class AssessmentEvent extends Model
             }
             if ($event->isDirty('course_id') && $event->getOriginal('course_id') !== null) {
                 $event->course_id = $event->getOriginal('course_id');
+            }
+            if ($event->isDirty('course_code') && $event->getOriginal('course_code') !== null) {
+                $event->course_code = $event->getOriginal('course_code');
+            }
+            if ($event->isDirty('course_name') && $event->getOriginal('course_name') !== null) {
+                $event->course_name = $event->getOriginal('course_name');
             }
             if ($event->isDirty('group_id') && $event->getOriginal('group_id') !== null) {
                 $event->group_id = $event->getOriginal('group_id');
@@ -172,6 +184,19 @@ class AssessmentEvent extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class, 'event_id', 'id');
+    }
+
+    /**
+     * Get the course name and code as they were when the event was created,
+     * e.g. "Structured Programming (CSE101)".
+     */
+    public function courseTitle(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->course_code
+                ? $this->course_name.' ('.$this->course_code.')'
+                : $this->course_name,
+        );
     }
 
     /**

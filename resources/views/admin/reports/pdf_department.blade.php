@@ -36,7 +36,7 @@
                 <td>{{ $event->year?->value ?? $event->year ?? $event->group?->year?->value ?? $event->group?->year ?? 'N/A' }}</td>
                 <td>{{ $event->semester?->value ?? $event->semester ?? $event->group?->semester?->value ?? $event->group?->semester ?? 'N/A' }}</td>
                 <td>{{ $event->teacher->name ?? 'N/A' }}</td>
-                <td>{{ $event->course->name ?? 'N/A' }} ({{ $event->course->code ?? '' }})</td>
+                <td>{{ $event->course_title ?? 'N/A' }}</td>
                 <td>{{ $event->start_time }}</td>
                 <td>{{ $event->score }}</td>
                 <td>{{ $event->feedback_percentage }}%</td>

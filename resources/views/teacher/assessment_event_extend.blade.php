@@ -57,7 +57,7 @@
                         <div class="form-group">
                             <label for="course_id">Course</label>
                             <select class="form-control" id="course_id" disabled>
-                                <option>{{ $assessment_event->course->name }}</option>
+                                <option>{{ $assessment_event->course_name }}</option>
                             </select>
                         </div>
                         <!--/course_id-->

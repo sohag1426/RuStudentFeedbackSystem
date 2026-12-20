@@ -42,7 +42,7 @@
                         <div class="card-body">
                             <ul class="list-group list-group-flush">
                                 <li class="list-group-item"><strong>Course: </strong>
-                                    {{ $assessment_event->course->name }} ({{ $assessment_event->course->code }})
+                                    {{ $assessment_event->course_title }}
                                 </li>
                                 <li class="list-group-item"><strong>Teacher: </strong>
                                     {{ $assessment_event->teacher->name }}
@@ -81,7 +81,7 @@
                     @foreach ($assessable_events->get('submitted') as $submitted_event)
                         <tr>
                             <th scope="row">
-                                {{ $submitted_event->course->name }} ( {{ $submitted_event->course->code }} )
+                                {{ $submitted_event->course_title }}
                             </th>
                             <td>{{ $submitted_event->teacher->name }}</td>
                             <td>{{ $submitted_event->start_time }}</td>

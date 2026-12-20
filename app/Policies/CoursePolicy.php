@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\AssessmentEvent;
 use App\Models\Course;
 use App\Models\User;
@@ -38,7 +39,8 @@ class CoursePolicy
 
     /**
      * Determine whether the user can update the course code.
-     * Code can only be edited if it is currently null or empty.
+     * An empty code can be filled in by anyone in the department; after that
+     * only the department manager or chair can change it.
      */
     public function updateCode(User $user, Course $course): bool
     {
@@ -46,12 +48,13 @@ class CoursePolicy
             return false;
         }
 
-        return is_null($course->code) || trim((string) $course->code) === '';
+        return trim((string) $course->code) === '' || $this->managesCourses($user);
     }
 
     /**
      * Determine whether the user can update the course name.
-     * Name can only be edited if it is currently null or empty.
+     * An empty name can be filled in by anyone in the department; after that
+     * only the department manager or chair can change it.
      */
     public function updateName(User $user, Course $course): bool
     {
@@ -59,7 +62,7 @@ class CoursePolicy
             return false;
         }
 
-        return is_null($course->name) || trim((string) $course->name) === '';
+        return trim((string) $course->name) === '' || $this->managesCourses($user);
     }
 
     /**
@@ -152,5 +155,16 @@ class CoursePolicy
     public function forceDelete(User $user, Course $course): bool
     {
         return false;
+    }
+
+    /**
+     * Determine whether the user's role may correct a course code or name.
+     */
+    private function managesCourses(User $user): bool
+    {
+        return in_array($user->role, [
+            UserRole::DEPARTMENT_MANAGER->value,
+            UserRole::DEPARTMENT_CHAIR->value,
+        ], true);
     }
 }

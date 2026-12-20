@@ -27,6 +27,15 @@
 
         <div class="card-body">
 
+            @if ($eventsCount > 0)
+                <div class="alert alert-warning">
+                    This course is already used in {{ $eventsCount }} assessment event(s). Only correct mistakes in the
+                    code or name here; existing events will keep the old code and name.
+                    For a different course, year or semester,
+                    <a href="{{ route('courses.create') }}">add a new course</a> instead.
+                </div>
+            @endif
+
             <p class="text-danger">* required field</p>
 
             <div class="row">

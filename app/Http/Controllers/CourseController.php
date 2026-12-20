@@ -83,6 +83,7 @@ class CourseController extends Controller
 
         return view('teacher.courses-edit', [
             'course' => $course,
+            'eventsCount' => $course->assessmentEvents()->count(),
             'years' => Year::cases(),
             'semesters' => Semester::cases(),
         ]);
@@ -136,7 +137,7 @@ class CourseController extends Controller
 
         if ($request->user()->can('updateCode', $course) && $request->filled('code')) {
             if ($request->code != $course->code) {
-                if (Course::where('department_id', $request->user()->department_id)->where('code', $request->code)->count()) {
+                if (Course::where('department_id', $request->user()->department_id)->where('code', $request->code)->where('id', '!=', $course->id)->count()) {
                     return redirect()->route('courses.index')->with('info', 'Duplicate Course Code');
                 }
             }
@@ -145,7 +146,7 @@ class CourseController extends Controller
 
         if ($request->user()->can('updateName', $course) && $request->filled('name')) {
             if ($request->name != $course->name) {
-                if (Course::where('department_id', $request->user()->department_id)->where('name', $request->name)->count()) {
+                if (Course::where('department_id', $request->user()->department_id)->where('name', $request->name)->where('id', '!=', $course->id)->count()) {
                     return redirect()->route('courses.index')->with('info', 'Duplicate Course Name');
                 }
             }

@@ -40,7 +40,7 @@ class ScoreDownloadController extends Controller
             ])
             ->addRow([
                 'course',
-                $assessment_event->course->name.'('.$assessment_event->course->code.')',
+                $assessment_event->course_title,
             ])
             ->addRow([
                 'score',

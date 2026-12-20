@@ -58,7 +58,7 @@ $active_link = '0';
                     <td>{{ $assessment_event->teacher->name }}</td>
                     <td>{{ $assessment_event->department->en_name }}</td>
                     <td>{{ $assessment_event->group->display_name }}</td>
-                    <td>{{ $assessment_event->course->name }} ({{ $assessment_event->course->code }})</td>
+                    <td>{{ $assessment_event->course_title }}</td>
                     <td>{{ $assessment_event->start_time }}</td>
                     <td>{{ $assessment_event->stop_time }}</td>
                     <td>{{ $assessment_event->feedback_percentage }} %</td>

@@ -120,7 +120,7 @@
                             <td scope="row">{{ $assessmentEvent->id }}</td>
                             <td>{{ $assessmentEvent->teacher->name }}</td>
                             <td>
-                                {{ $assessmentEvent->course->name }} ({{ $assessmentEvent->course->code }})
+                                {{ $assessmentEvent->course_title }}
                             </td>
                             <td>{{ $assessmentEvent->session ?? $assessmentEvent->group?->session ?? '-' }}</td>
                             <td>{{ $assessmentEvent->year?->value ?? $assessmentEvent->year ?? $assessmentEvent->group?->year?->value ?? $assessmentEvent->group?->year ?? '-' }}</td>
