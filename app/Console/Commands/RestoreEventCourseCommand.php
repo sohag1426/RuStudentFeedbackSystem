@@ -2,8 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\Semester;
-use App\Enums\Year;
+use App\Models\Course;
 use App\Services\CourseRenameService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +91,7 @@ class RestoreEventCourseCommand extends Command
     {
         $rows = $events->map(function ($event) {
             $code = isset($event->changes['code']) ? $event->changes['code']->original : $event->code;
-            $expected = $this->yearAndSemesterFromCode((string) $code);
+            $expected = Course::yearAndSemesterFromCode((string) $code);
 
             return [
                 $event->id,
@@ -113,17 +112,5 @@ class RestoreEventCourseCommand extends Command
         $wrong = $rows->where(4, 'LOOKS WRONG')->count();
         $unset = $rows->where(4, 'not set')->count();
         $this->warn("Year or semester: {$wrong} event(s) do not match the original code, {$unset} have none. This command does not change them.");
-    }
-
-    /**
-     * Read the year and semester from a four digit course number: BIS-1205 is 1st Year, 2nd Semester.
-     */
-    private function yearAndSemesterFromCode(string $code): ?array
-    {
-        if (! preg_match('/(?<!\d)([1-4])([1-3])\d{2}\D*$/', $code, $m)) {
-            return null;
-        }
-
-        return [Year::cases()[$m[1] - 1]->value, Semester::cases()[$m[2] - 1]->value];
     }
 }

@@ -109,6 +109,21 @@ class Course extends Model
     }
 
     /**
+     * Read the year and semester from a four digit course number, or return null
+     * when the code does not tell: BIS-1205 is 1st Year, 2nd Semester.
+     *
+     * Masters codes such as "EEE M1306" are numbered differently.
+     */
+    public static function yearAndSemesterFromCode(string $code): ?array
+    {
+        if (preg_match('/\bM\s?\d{4}/i', $code) || ! preg_match('/(?<!\d)([1-4])([1-3])\d{2}\D*$/', $code, $m)) {
+            return null;
+        }
+
+        return [Year::cases()[$m[1] - 1]->value, Semester::cases()[$m[2] - 1]->value];
+    }
+
+    /**
      * Determine whether a specific column is editable (is null or empty string).
      */
     public function isColumnEditable(string $column): bool
