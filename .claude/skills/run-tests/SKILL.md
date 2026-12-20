@@ -36,12 +36,11 @@ Stop unless this prints `$D/s.sock`.
 - Migrations: use a second database, and set `APP_ENV=local` or they cancel with "Command cancelled".
 - Parallel runs each need their own database.
 
-## 4. Known failures
+## 4. Expected result
 
-At commit 1f57806, 12 tests fail: 9 in `StudentGroupTest` and 3 in `AssessmentEventTest`
-(student group tests). Compare by test name, not by count. To get a baseline, extract
-`git archive HEAD` into a scratch folder and copy `vendor` there; a symlinked `vendor`
-loads the working tree's code instead.
+All tests pass (133 on 2026-12-20), so treat any failure as new. To check whether a failure
+was already there, extract `git archive HEAD` into a scratch folder, copy `vendor` there, and
+run the tests with a separate database. A symlinked `vendor` loads the working tree's code instead.
 
 ## 5. Clean up
 
