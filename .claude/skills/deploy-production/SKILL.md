@@ -30,6 +30,30 @@ ssh -p 38106 -o BatchMode=yes root@sfs.ru.ac.bd 'cd /var/www/laravelApps/RuStude
 
 Write the dump with credentials read from the server's `.env`. Do not print them. Save to `/root/backups/student_feedback_<reason>_<timestamp>.sql.gz` using `mysqldump --single-transaction`, then verify with `gzip -t`. Use a script file piped to `ssh ... 'bash -s'` to avoid shell quoting problems.
 
+This script worked on 2026-12-20. Set `REASON`, and continue only if it prints `gzip ok` and `Dump completed`:
+
+```bash
+ssh -p 38106 -o BatchMode=yes root@sfs.ru.ac.bd 'bash -s' <<'EOF'
+set -euo pipefail
+umask 077
+REASON=change_me
+cd /var/www/laravelApps/RuStudentFeedbackSystem
+CNF=$(mktemp); trap 'rm -f "$CNF"' EXIT
+DB=$(CNF="$CNF" php -r '
+require "vendor/autoload.php";
+$e = Dotenv\Dotenv::parse(file_get_contents(".env"));
+$q = fn($v) => "\"".addcslashes($v, "\\\"")."\"";
+file_put_contents(getenv("CNF"), "[client]\nhost=".$q($e["DB_HOST"] ?? "127.0.0.1")."\nport=".($e["DB_PORT"] ?? 3306)."\nuser=".$q($e["DB_USERNAME"])."\npassword=".$q($e["DB_PASSWORD"])."\n");
+echo $e["DB_DATABASE"];')
+mkdir -p /root/backups
+F=/root/backups/student_feedback_${REASON}_$(date +%Y%m%d_%H%M%S).sql.gz
+mysqldump --defaults-extra-file="$CNF" --single-transaction --no-tablespaces "$DB" | gzip > "$F"
+gzip -t "$F" && echo "gzip ok"
+zcat "$F" | tail -1
+ls -lh "$F"
+EOF
+```
+
 ## 4. Deploy
 
 ```bash
