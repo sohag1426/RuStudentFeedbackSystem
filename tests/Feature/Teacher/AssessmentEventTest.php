@@ -135,14 +135,13 @@ class AssessmentEventTest extends TestCase
             'user_id' => $this->teacher->id,
             'department_id' => $this->department->id,
             'name' => 'Zero Students Group',
-            'session' => '2026-2027',
+            'session' => '2025-2026',
         ]);
 
         $response = $this->actingAs($this->teacher)->get(route('assessment_events.create'));
         $response->assertStatus(200);
         $response->assertSee($this->group->display_name);
-        $response->assertDontSee('No Session Group');
-        $response->assertDontSee('Zero Students Group');
+        $response->assertViewHas('groups', fn ($groups) => $groups->pluck('id')->all() === [$this->group->id]);
     }
 
     public function test_cannot_create_assessment_event_with_empty_or_null_session_group()
@@ -187,7 +186,7 @@ class AssessmentEventTest extends TestCase
             'user_id' => $this->teacher->id,
             'department_id' => $this->department->id,
             'name' => 'Empty Group',
-            'session' => '2026-2027',
+            'session' => '2025-2026',
         ]);
 
         $today = Carbon::now('Asia/Dhaka')->format(config('datetimeformat.date_format'));
@@ -230,7 +229,7 @@ class AssessmentEventTest extends TestCase
             'user_id' => $this->teacher->id,
             'department_id' => $this->department->id,
             'name' => 'Second Group',
-            'session' => '2026-2027',
+            'session' => '2025-2026',
         ]);
         StudentGroupMember::create([
             'department_id' => $this->department->id,

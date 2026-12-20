@@ -60,8 +60,8 @@ class StudentGroupTest extends TestCase
 
         $response = $this->actingAs($this->teacher)->get(route('student_groups.index'));
         $response->assertStatus(200);
-        $response->assertSee('Batch 2023');
         $response->assertSee('2025-2026');
+        $response->assertDontSee('Batch 2023'); // the name is no longer shown
     }
 
     public function test_teacher_can_render_create_page_with_sessions()
@@ -92,53 +92,44 @@ class StudentGroupTest extends TestCase
     public function test_teacher_can_create_student_group_with_session()
     {
         $response = $this->actingAs($this->teacher)->post(route('student_groups.store'), [
-            'name' => 'Batch 2024',
             'session' => '2026-2027',
         ]);
 
         $response->assertRedirect(route('student_groups.index'));
         $this->assertDatabaseHas('student_groups', [
-            'name' => 'Batch 2024',
             'session' => '2026-2027',
+            'section' => '',
             'department_id' => $this->department->id,
         ]);
     }
 
     public function test_teacher_cannot_create_duplicate_student_group()
     {
-        StudentGroup::create([
-            'user_id' => $this->teacher->id,
-            'department_id' => $this->department->id,
-            'name' => 'Batch 2023',
-            'session' => '2025-2026',
-        ]);
+        $this->group(['session' => '2025-2026']);
 
-        $response = $this->actingAs($this->teacher)->post(route('student_groups.store'), [
-            'name' => 'Batch 2023',
-            'session' => '2025-2026',
-        ]);
+        $this->actingAs($this->teacher)->post(route('student_groups.store'), ['session' => '2025-2026'])
+            ->assertSessionHasErrors(['section' => 'This session already has a group.']);
 
-        $response->assertRedirect(route('student_groups.index'));
-        $response->assertSessionHas('info', 'Duplicate Student Group');
+        $this->assertEquals(1, StudentGroup::where('department_id', $this->department->id)->count());
     }
 
-    public function test_teacher_cannot_create_student_group_with_same_session_different_name()
+    public function test_session_is_either_one_group_or_sections_only()
     {
-        StudentGroup::create([
-            'user_id' => $this->teacher->id,
-            'department_id' => $this->department->id,
-            'name' => 'Original Group',
-            'session' => '2025-2026',
-        ]);
+        $this->group(['session' => '2024-2025']);
+        $this->group(['session' => '2025-2026', 'section' => 'A']);
+        $this->actingAs($this->teacher);
 
-        $response = $this->actingAs($this->teacher)->post(route('student_groups.store'), [
-            'name' => 'Completely Different Name',
-            'session' => '2025-2026',
-        ]);
+        $this->post(route('student_groups.store'), ['session' => '2024-2025', 'section' => 'A'])
+            ->assertSessionHasErrors('section');
+        $this->post(route('student_groups.store'), ['session' => '2025-2026'])
+            ->assertSessionHasErrors('section');
+        $this->post(route('student_groups.store'), ['session' => '2025-2026', 'section' => 'A'])
+            ->assertSessionHasErrors(['section' => 'This session already has Section A.']);
+        $this->assertEquals(2, StudentGroup::where('department_id', $this->department->id)->count());
 
-        $response->assertRedirect(route('student_groups.index'));
-        $response->assertSessionHas('info', 'Duplicate Student Group');
-        $this->assertEquals(1, StudentGroup::where('department_id', $this->department->id)->where('session', '2025-2026')->count());
+        $this->post(route('student_groups.store'), ['session' => '2025-2026', 'section' => 'B'])
+            ->assertRedirect(route('student_groups.index'));
+        $this->assertEquals(3, StudentGroup::where('department_id', $this->department->id)->count());
     }
 
     public function test_student_group_policy_blocks_existing_session()
@@ -158,29 +149,13 @@ class StudentGroupTest extends TestCase
 
     public function test_teacher_cannot_update_student_group_to_another_groups_session()
     {
-        $group1 = StudentGroup::create([
-            'user_id' => $this->teacher->id,
-            'department_id' => $this->department->id,
-            'name' => 'Group 1',
-            'session' => '2024-2025',
-        ]);
+        $this->group(['session' => '2024-2025']);
+        $group2 = $this->group(['session' => '2025-2026']);
 
-        $group2 = StudentGroup::create([
-            'user_id' => $this->teacher->id,
-            'department_id' => $this->department->id,
-            'name' => 'Group 2',
-            'session' => '2025-2026',
-        ]);
+        $this->actingAs($this->teacher)->put(route('student_groups.update', $group2), ['session' => '2024-2025'])
+            ->assertSessionHasErrors(['section' => 'This session already has a group.']);
 
-        $response = $this->actingAs($this->teacher)->put(route('student_groups.update', $group2), [
-            'name' => 'Group 2 Updated',
-            'session' => '2024-2025',
-        ]);
-
-        $response->assertRedirect(route('student_groups.index'));
-        $response->assertSessionHas('info', 'Duplicate Student Group');
-        $group2->refresh();
-        $this->assertEquals('2025-2026', $group2->session);
+        $this->assertEquals('2025-2026', $group2->fresh()->session);
     }
 
     public function test_teacher_can_render_edit_page_with_session()
@@ -219,42 +194,34 @@ class StudentGroupTest extends TestCase
 
     public function test_teacher_can_update_student_group_session()
     {
-        $group = StudentGroup::create([
-            'user_id' => $this->teacher->id,
-            'department_id' => $this->department->id,
-            'name' => 'Batch 2023',
-            'session' => '2024-2025',
-        ]);
+        $group = $this->group(['name' => 'Batch 2023', 'session' => '2024-2025']);
 
-        $response = $this->actingAs($this->teacher)->put(route('student_groups.update', $group), [
+        $this->actingAs($this->teacher)->put(route('student_groups.update', $group), [
             'name' => 'Batch 2023 Updated',
             'session' => '2025-2026',
-        ]);
+            'section' => 'B',
+        ])->assertRedirect(route('student_groups.index'));
 
-        $response->assertRedirect(route('student_groups.index'));
         $group->refresh();
-        $this->assertEquals('Batch 2023 Updated', $group->name);
         $this->assertEquals('2025-2026', $group->session);
+        $this->assertEquals('B', $group->section);
+        $this->assertEquals('Batch 2023', $group->name); // kept, but no longer editable
     }
 
-    public function test_display_name_uses_name_and_session()
+    public function test_display_name_uses_session_and_section()
     {
-        $group = new StudentGroup([
-            'name' => 'Batch A',
-            'session' => '2026-2027',
-        ]);
+        $group = new StudentGroup(['name' => 'Batch A', 'session' => '2026-2027']);
+        $this->assertEquals('2026-2027', $group->display_name);
 
-        $this->assertEquals('Batch A - 2026-2027', $group->display_name);
+        $group->section = 'b';
+        $this->assertEquals('2026-2027 - Section B', $group->display_name);
     }
 
-    public function test_display_name_fallback_to_name_when_session_is_empty()
+    public function test_display_name_is_empty_without_a_session()
     {
-        $group = new StudentGroup([
-            'name' => 'Old Legacy Group',
-            'session' => null,
-        ]);
+        $group = new StudentGroup(['name' => 'Old Legacy Group', 'session' => null]);
 
-        $this->assertEquals('Old Legacy Group', $group->display_name);
+        $this->assertSame('', $group->display_name);
     }
 
     public function test_cannot_create_student_group_when_null_session_exists_in_department()
@@ -313,14 +280,20 @@ class StudentGroupTest extends TestCase
 
         // Now creating a new student group with a different session works
         $response = $this->actingAs($this->teacher)->post(route('student_groups.store'), [
-            'name' => 'New Group 2026',
             'session' => '2026-2027',
         ]);
 
         $response->assertRedirect(route('student_groups.index'));
         $this->assertDatabaseHas('student_groups', [
-            'name' => 'New Group 2026',
             'session' => '2026-2027',
+            'department_id' => $this->department->id,
+        ]);
+    }
+
+    private function group(array $attributes): StudentGroup
+    {
+        return StudentGroup::create($attributes + [
+            'user_id' => $this->teacher->id,
             'department_id' => $this->department->id,
         ]);
     }
